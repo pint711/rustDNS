@@ -1,0 +1,8 @@
+[package]
+name = "dns_blocker"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+hickory-server = "0.26.3"
+net = "0.0.2"
