@@ -5,4 +5,12 @@ edition = "2024"
 
 [dependencies]
 hickory-server = "0.26.3"
-net = "0.0.2"
+hickory-proto = "0.26.3"
+
+[[bin]]
+name = "main"
+path = "src/main.rs"
+
+[[bin]]
+name = "test_client"
+path = "src/test_client.rs"
