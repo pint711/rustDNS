@@ -3,9 +3,9 @@ use hickory_proto::serialize::binary::BinDecodable;
 use std::io;
 use tokio::net::UdpSocket;
 
-pub async fn run() -> io::Result<()> {
+pub async fn run_udp() -> io::Result<()> {
     // bind socket
-    let socket = UdpSocket::bind("0.0.0.0:53").await?;
+    let socket = UdpSocket::bind("0.0.0.0:8053").await?; // port 53 in prod
     let mut buff = [0; 4096]; // buffer of size 4kb
 
     // receive message
