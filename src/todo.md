@@ -1,0 +1,2 @@
+- a check if payload is greater than allowed amount
+  - test this manually with dig and/or smtg
