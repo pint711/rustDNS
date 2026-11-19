@@ -13,7 +13,11 @@ pub async fn run_udp() -> io::Result<()> {
         let (num_bytes, src_addr) = socket.recv_from(&mut buff).await?;
         let filled_buff = &buff[..num_bytes]; // message, up to num_bytes
 
-        let message = Message::from_bytes(filled_buff).unwrap();
-        println!("From {}: {:?}", src_addr, message.queries);
+        let message = Message::from_bytes(filled_buff);
+        let message = match message {
+            Ok(msg) => msg,
+            Err(error) => panic!("Problem reading message: {error:?}"),
+        };
+        println!("UDP: From {}: {:?}", src_addr, message.queries);
     }
 }
