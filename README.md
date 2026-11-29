@@ -1,11 +1,16 @@
+
+## Testing
+### Server sees message
+On Windows, `winget install ISC.Bind` before running:
 ```
 UDP
 dig @127.0.0.1 -p 8053 example.xyz
 
 TCP
 dig @127.0.0.1 -p 8053 example.xyz +tcp
-
 ```
+
+***
 #### Functional Requirements:
 - forever:
   - listen to dns queries
