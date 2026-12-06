@@ -2,12 +2,18 @@ use hickory_proto::op::Message;
 use hickory_proto::serialize::binary::BinDecodable;
 use std::io;
 use std::collections::HashSet;
+use std::net::{SocketAddr};
 use std::sync::Arc;
 use tokio::net::UdpSocket;
 
 use crate::block::detect::blocked_response_bytes;
+use crate::block::pass::forward_udp;
+
 
 pub async fn run_udp(blacklist: Arc<HashSet<String>>) -> io::Result<()> {
+    // resolver, CloudFlare
+    let resolver4: SocketAddr = "1.1.1.1:53".parse().unwrap();
+
     // bind socket
     let socket = UdpSocket::bind("0.0.0.0:8053").await?; // port 53 in prod
     let mut buff = [0; 4096]; // buffer of size 4kb
@@ -20,7 +26,10 @@ pub async fn run_udp(blacklist: Arc<HashSet<String>>) -> io::Result<()> {
         let message = Message::from_bytes(filled_buff);
         let message = match message {
             Ok(msg) => msg,
-            Err(error) => panic!("Problem reading message: {error:?}"),
+            Err(error) => {
+                eprintln!("Problem reading message: {:?}", error);
+                continue;
+            }
         };
         // println!("UDP: From {}: {:?}", src_addr, message.queries);
 
@@ -28,10 +37,11 @@ pub async fn run_udp(blacklist: Arc<HashSet<String>>) -> io::Result<()> {
         if let Some(resp_bytes) = blocked_response_bytes(&message, &blacklist)? {
             socket.send_to(&resp_bytes, src_addr).await?;
         } else { // allowed domain 
-            // maybe remove this else to prevent constant printing
-            //  move to a log file
-            //  or just dont spy on people's network activity
             println!("UDP: From {}: {:?}", src_addr, message.queries);
+
+            if let Some(resp_bytes) = forward_udp(&message, resolver4).await? {
+                socket.send_to(&resp_bytes, src_addr).await?;
+            }
         }
     }
 }
