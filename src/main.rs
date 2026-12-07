@@ -6,6 +6,7 @@ use crate::block::blacklist;
 mod block {
     pub mod blacklist;
     pub mod detect;
+    pub mod pass;
 }
 mod server {
     pub mod tcp_server;
