@@ -2,20 +2,16 @@ use hickory_proto::op::Message;
 use hickory_proto::serialize::binary::BinDecodable;
 use std::io;
 use std::collections::HashSet;
-use std::net::{SocketAddr};
 use std::sync::Arc;
 use tokio::net::UdpSocket;
 
 use crate::block::detect::blocked_response_bytes;
 use crate::block::pass::forward_udp;
-
+use crate::global::{RESOLVER_4, PORT};
 
 pub async fn run_udp(blacklist: Arc<HashSet<String>>) -> io::Result<()> {
-    // resolver, CloudFlare
-    let resolver4: SocketAddr = "1.1.1.1:53".parse().unwrap();
-
     // bind socket
-    let socket = UdpSocket::bind("0.0.0.0:8053").await?; // port 53 in prod
+    let socket = UdpSocket::bind(("0.0.0.0", PORT)).await?; // port 53 in prod
     let mut buff = [0; 4096]; // buffer of size 4kb
 
     // receive message
@@ -37,7 +33,7 @@ pub async fn run_udp(blacklist: Arc<HashSet<String>>) -> io::Result<()> {
         if let Some(resp_bytes) = blocked_response_bytes(&message, &blacklist)? {
             socket.send_to(&resp_bytes, src_addr).await?;
         } else { // allowed domain 
-            match forward_udp(&message, resolver4).await {
+            match forward_udp(&message, RESOLVER_4).await {
                 Ok(Some(resp_bytes)) => {
                     socket.send_to(&resp_bytes, src_addr).await?;
                 }

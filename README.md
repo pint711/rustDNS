@@ -1,6 +1,8 @@
 
 ## Testing
-### Server sees message
+
+Running server with PORT = 8053
+
 On Windows, `winget install ISC.Bind` before running:
 ```
 UDP

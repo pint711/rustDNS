@@ -10,10 +10,11 @@ use tokio::time::{timeout, Duration};
 
 use crate::block::detect::blocked_response_bytes;
 use crate::block::pass::forward_tcp;
+use crate::global::{RESOLVER_4, PORT};
 
 pub async fn run_tcp(blacklist: Arc<HashSet<String>>) -> io::Result<()> {
     // Bind TCP listener to the same port (DNS uses port 53 for both UDP and TCP)
-    let listener = TcpListener::bind("0.0.0.0:8053").await?;
+    let listener = TcpListener::bind(("0.0.0.0", PORT)).await?;
 
     loop {
         let (socket, src_addr) = listener.accept().await?;
@@ -28,7 +29,6 @@ pub async fn run_tcp(blacklist: Arc<HashSet<String>>) -> io::Result<()> {
 }
 
 async fn handle_dns_client(mut socket: TcpStream, src_addr: SocketAddr,blacklist: Arc<HashSet<String>>) -> io::Result<()> {
-    let resolver4: SocketAddr = "1.1.1.1:53".parse().unwrap();
     loop {
         let mut len_buff = [0u8; 2];
 
@@ -94,7 +94,7 @@ async fn handle_dns_client(mut socket: TcpStream, src_addr: SocketAddr,blacklist
             socket.flush().await?;
         } else { // allowed domain
             // same as in UDP, may be fine to get rid of this else statement
-            match forward_tcp(&message, resolver4).await {
+            match forward_tcp(&message, RESOLVER_4).await {
                 Ok(Some(resp_bytes)) => {
                     let prefix = (resp_bytes.len() as u16).to_be_bytes();
 

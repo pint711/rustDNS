@@ -12,6 +12,7 @@ mod server {
     pub mod tcp_server;
     pub mod udp_server;
 }
+mod global;
 
 // dig @127.0.0.1 -p 8053 example.xyz
 // dig @127.0.0.1 -p 8053 example.xyz +tcp
