@@ -37,11 +37,16 @@ pub async fn run_udp(blacklist: Arc<HashSet<String>>) -> io::Result<()> {
         if let Some(resp_bytes) = blocked_response_bytes(&message, &blacklist)? {
             socket.send_to(&resp_bytes, src_addr).await?;
         } else { // allowed domain 
-            println!("UDP: From {}: {:?}", src_addr, message.queries);
-
-            if let Some(resp_bytes) = forward_udp(&message, resolver4).await? {
-                socket.send_to(&resp_bytes, src_addr).await?;
+            match forward_udp(&message, resolver4).await {
+                Ok(Some(resp_bytes)) => {
+                    socket.send_to(&resp_bytes, src_addr).await?;
+                }
+                Ok(None) => {}
+                Err(e) => {
+                    eprintln!("Upstream forwarding faild: {}", e);
+                }
             }
+            println!("UDP: From {}: {:?}", src_addr, message.queries);
         }
     }
 }
