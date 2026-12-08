@@ -1,7 +1,62 @@
+## About
+rustDNS is a simple DNS blocker. It blocks domains (ads, pop-ups, annoying things) for the network. 
+## DNS
+Uses the blacklist from https://github.com/blocklistproject/Lists
 
-## Testing
+Uses Cloudflare's IPv4 resolver `1.1.1.1`
 
-Running server with PORT = 8053
+# Implementing
+## Creating systemd service
+`sudo nano /etc/systemd/system/dns-blocker.service`
+```
+[Unit]
+Description=Rust DNS Blocker
+After=network-online.target
+Wants=network-online.target
+
+
+[Service]
+Type=simple
+WorkingDirectory=/absolute/path/to/project
+ExecStart=/absolute/path/to/project/target/release/dns_blocker
+
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+```
+Start the service
+```
+sudo systemctl daemon-reload
+sudo systemctl enable dns-blocker
+sudo systemctl start dns-blocker
+sudo systemctl status dns-blocker
+# check if enabled  
+sudo systemctl is-enabled dns-blocker
+```
+***
+## System
+Start `sudo systemctl start dns-blocker`
+
+Stop `sudo systemctl stop dns-blocker`
+
+Restart `sudo systemctl restart dns-blocker`
+
+Check status `sudo systemctl status dns-blocker`
+
+View logs live `sudo journalctl -u dns-blocker -f`
+
+---
+
+Once the service is running:
+1. Reserve a static IP for the machine running it
+2. In the router settings, change its DNS server to the machine's static IP
+
+# Testing
+When running the program locally, not for the network, use port 8053
+- `8053` -> testing locally
+- `53` -> prod in network
 
 On Windows, `winget install ISC.Bind` before running:
 ```
@@ -11,41 +66,3 @@ dig @127.0.0.1 -p 8053 example.xyz
 TCP
 dig @127.0.0.1 -p 8053 example.xyz +tcp
 ```
-
-***
-#### Functional Requirements:
-- forever:
-  - listen to dns queries
-  - check if name is in blocklist
-    - if it is, block
-    - else, pass
-
-docs used:
-- https://doc.rust-lang.org/std/net/struct.UdpSocket.html
-- DNS error codes: https://docs.rs/hickory-proto/latest/hickory_proto/op/enum.ResponseCode.html
-
-- Hickory
-  - Decode message for domain: 
-    - decode: https://docs.rs/hickory-proto/latest/hickory_proto/serialize/binary/struct.BinDecoder.html
-    - message struct: https://docs.rs/hickory-proto/latest/hickory_proto/op/struct.Message.html
-
-- asynchronous:
-  - https://rust-lang.github.io/async-book/intro.html
-
-
-// fn main() {
-//     let socket = UdpSocket::bind("127.0.0.1:3401").unwrap(); // udp socket
-//     let mut buff = [0; 4096]; // buffer size of 4096 bytes
-
-//     // receive message
-//     let (num_bytes, src_addr) = socket.recv_from(&mut buff).unwrap();
-//     let filled_buff = &buff[..num_bytes]; // message, up to num_bytes
-
-//     let message = Message::from_vec(filled_buff).unwrap();
-//     let domain_q = &message.queries; // get domain name
-
-//     for name in domain_q {
-//         println!("Client IP: {}", src_addr);
-//         println!("Name: {}", name.name());
-//     }
-// }
