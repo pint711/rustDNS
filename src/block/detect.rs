@@ -121,7 +121,7 @@ pub fn build_blocked_response(query_msg: &Message) -> Message {
                     RData::AAAA(AAAA::new(0, 0, 0, 0, 0, 0, 0, 0)),
                 ));
             }
-            // anything IPv4 or IPv6
+            // anything not IPv4 or IPv6
             _ => {}
         }
     }

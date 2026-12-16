@@ -25,11 +25,15 @@ pub struct Message {
     pub edns: Option<Edns>,
 }
 ```
+docs used:
+- Socket: https://doc.rust-lang.org/std/net/struct.UdpSocket.html
+- DNS error codes: https://docs.rs/hickory-proto/latest/hickory_proto/op/enum.ResponseCode.html
 
-Client sends request for blacklist item:
-- Do not pass request / block
-- Send back to client a DNS error
+- Hickory
+  - Decode message for domain: 
+    - decode: https://docs.rs/hickory-proto/latest/hickory_proto/serialize/binary/struct.BinDecoder.html
+    - message struct: https://docs.rs/hickory-proto/latest/hickory_proto/op/struct.Message.html
 
-Client to receive a blacklist item:
-- Do not pass / block
-- Send back to source
+- asynchronous:
+  - https://rust-lang.github.io/async-book/intro.html
+

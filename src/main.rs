@@ -6,11 +6,13 @@ use crate::block::blacklist;
 mod block {
     pub mod blacklist;
     pub mod detect;
+    pub mod pass;
 }
 mod server {
     pub mod tcp_server;
     pub mod udp_server;
 }
+mod global;
 
 // dig @127.0.0.1 -p 8053 example.xyz
 // dig @127.0.0.1 -p 8053 example.xyz +tcp
