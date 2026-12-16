@@ -7,7 +7,7 @@ use tokio::net::UdpSocket;
 
 use crate::block::detect::blocked_response_bytes;
 use crate::block::pass::forward_udp;
-use crate::global::{RESOLVER_4, PORT};
+use crate::global::{RESOLVER_4, PORT, TEST};
 
 pub async fn run_udp(blacklist: Arc<HashSet<String>>) -> io::Result<()> {
     // bind socket
@@ -42,7 +42,9 @@ pub async fn run_udp(blacklist: Arc<HashSet<String>>) -> io::Result<()> {
                     eprintln!("Upstream forwarding faild: {}", e);
                 }
             }
-            println!("UDP: From {}: {:?}", src_addr, message.queries);
+            if TEST {
+                println!("UDP: From {}: {:?}", src_addr, message.queries);
+            }
         }
     }
 }
