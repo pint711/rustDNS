@@ -8,3 +8,5 @@ pub const RESOLVER_4: SocketAddr = SocketAddr::new(IpAddr::V4(
 // 8053 = testing
 // 53 = DNS traffic
 pub const PORT: u16 = 8053;
+
+pub const TEST: bool = true;

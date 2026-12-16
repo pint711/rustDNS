@@ -23,7 +23,8 @@ use std::io::{BufRead, BufReader};
 
 
 const BLACKLIST: &str = "./src/block/blacklist.txt";
-const SRC: &str = "https://blocklistproject.github.io/Lists/alt-version/ads-nl.txt";
+// const SRC: &str = "https://blocklistproject.github.io/Lists/alt-version/ads-nl.txt";
+const SRC: &str = "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/pro.txt";
 
 pub async fn update_list() -> Result<(), Box<dyn Error>> {
     let list = reqwest::get(SRC).await?.text().await?;
@@ -47,8 +48,8 @@ pub async fn load_blacklist() -> Result<HashSet<String>, Box<dyn Error>> {
 
     while reader.read_line(&mut line)? > 0 {
         let entry = line.trim().to_ascii_lowercase();
-        if !entry.is_empty() && !entry.starts_with('#') && !entry.starts_with('/') {
-            let domain = entry.trim_end_matches('.');
+        if !entry.is_empty() && entry.starts_with("||") {
+            let domain = entry.trim_start_matches("||").trim_end_matches('^');
             if !domain.is_empty() {
                 blacklist.insert(domain.to_string());
             }

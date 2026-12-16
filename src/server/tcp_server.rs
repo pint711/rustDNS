@@ -10,7 +10,7 @@ use tokio::time::{timeout, Duration};
 
 use crate::block::detect::blocked_response_bytes;
 use crate::block::pass::forward_tcp;
-use crate::global::{RESOLVER_4, PORT};
+use crate::global::{RESOLVER_4, PORT, TEST};
 
 pub async fn run_tcp(blacklist: Arc<HashSet<String>>) -> io::Result<()> {
     // Bind TCP listener to the same port (DNS uses port 53 for both UDP and TCP)
@@ -109,7 +109,9 @@ async fn handle_dns_client(mut socket: TcpStream, src_addr: SocketAddr,blacklist
                     eprintln!("Upstream forwarding failed: {}", e);
                 }
             }
-            println!("TCP From {:?}: {:?}", message.queries, src_addr);
+            if TEST {
+                println!("TCP From {:?}: {:?}", message.queries, src_addr);
+            }
         }
     }
 }
